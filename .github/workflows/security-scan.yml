@@ -23,26 +23,17 @@ jobs:
         run: docker build --tag myapp:latest .
 
       - name: Scan image with Trivy
-        id: scan
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_NO_PROGRESS: "true"
         with:
           image-ref: myapp:latest
           version: v0.70.0
           vuln-type: os,library
           scanners: vuln
           severity: HIGH,CRITICAL
-          format: json
-          output: ${{ runner.temp }}/trivy-report.json
+          format: table
           exit-code: "1"
-
-      - name: Upload Trivy report
-        if: ${{ always() && !cancelled() && steps.scan.outcome != 'skipped' }}
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: trivy-report
-          path: ${{ runner.temp }}/trivy-report.json
-          if-no-files-found: error
-          retention-days: 7
 
   semgrep:
     name: Scan source with Semgrep
